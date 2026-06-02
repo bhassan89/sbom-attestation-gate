@@ -1,0 +1,6 @@
+/sbom-gate
+/dist/
+*.test
+*.out
+.idea/
+.vscode/

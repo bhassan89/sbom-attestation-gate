@@ -54,6 +54,8 @@ func Parse(data []byte) (*Document, error) {
 	switch {
 	case probe.BOMFormat == "CycloneDX":
 		return parseCycloneDX(data)
+	case probe.SPDXVersion != "":
+		return parseSPDX(data)
 	default:
 		return nil, ErrUnknownFormat
 	}

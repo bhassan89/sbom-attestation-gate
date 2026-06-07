@@ -1,0 +1,85 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:3f1c2a5e-8d0b-4a7e-9b6f-2c41d7e0a913",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-07-02T09:14:00Z",
+    "tools": {
+      "components": [
+        { "type": "application", "author": "anchore", "name": "syft", "version": "1.18.1" }
+      ]
+    },
+    "component": {
+      "bom-ref": "image",
+      "type": "container",
+      "name": "ghcr.io/example/payments-api",
+      "version": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:golang/github.com/gin-gonic/gin@v1.9.1",
+      "type": "library",
+      "name": "github.com/gin-gonic/gin",
+      "version": "v1.9.1",
+      "purl": "pkg:golang/github.com/gin-gonic/gin@v1.9.1",
+      "licenses": [{ "license": { "id": "MIT" } }]
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/net@v0.17.0",
+      "type": "library",
+      "name": "golang.org/x/net",
+      "version": "v0.17.0",
+      "purl": "pkg:golang/golang.org/x/net@v0.17.0",
+      "licenses": [{ "license": { "id": "BSD-3-Clause" } }]
+    },
+    {
+      "bom-ref": "pkg:golang/stdlib@1.21.3",
+      "type": "library",
+      "name": "stdlib",
+      "version": "1.21.3",
+      "purl": "pkg:golang/stdlib@1.21.3",
+      "licenses": [{ "license": { "id": "BSD-3-Clause" } }]
+    },
+    {
+      "bom-ref": "pkg:deb/debian/openssl@3.0.11-1~deb12u1?arch=arm64&distro=debian-12",
+      "type": "library",
+      "name": "openssl",
+      "version": "3.0.11-1~deb12u1",
+      "purl": "pkg:deb/debian/openssl@3.0.11-1~deb12u1?arch=arm64&distro=debian-12",
+      "supplier": { "name": "Debian OpenSSL Team" },
+      "licenses": [{ "license": { "id": "Apache-2.0" } }]
+    },
+    {
+      "bom-ref": "pkg:deb/debian/libc6@2.36-9+deb12u3?arch=arm64&distro=debian-12",
+      "type": "library",
+      "name": "libc6",
+      "version": "2.36-9+deb12u3",
+      "purl": "pkg:deb/debian/libc6@2.36-9+deb12u3?arch=arm64&distro=debian-12",
+      "licenses": [{ "expression": "LGPL-2.1-or-later AND GPL-2.0-or-later" }]
+    },
+    {
+      "bom-ref": "pkg:npm/%40acme/report-render@2.4.0",
+      "type": "library",
+      "group": "@acme",
+      "name": "report-render",
+      "version": "2.4.0",
+      "purl": "pkg:npm/%40acme/report-render@2.4.0",
+      "licenses": [{ "license": { "id": "AGPL-3.0-only" } }]
+    },
+    {
+      "bom-ref": "pkg:golang/go.mongodb.org/mongo-driver@v1.12.1",
+      "type": "library",
+      "name": "go.mongodb.org/mongo-driver",
+      "version": "v1.12.1",
+      "purl": "pkg:golang/go.mongodb.org/mongo-driver@v1.12.1",
+      "licenses": [{ "expression": "SSPL-1.0 OR Apache-2.0" }]
+    },
+    {
+      "bom-ref": "file:/usr/local/bin/healthcheck",
+      "type": "file",
+      "name": "/usr/local/bin/healthcheck"
+    }
+  ]
+}

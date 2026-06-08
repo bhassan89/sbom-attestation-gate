@@ -1,0 +1,81 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "ghcr.io/example/payments-api",
+  "documentNamespace": "https://anchore.com/syft/image/payments-api-5b0e6c1d",
+  "creationInfo": {
+    "created": "2026-07-02T09:14:05Z",
+    "creators": ["Organization: Anchore, Inc", "Tool: syft-1.18.1"]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-DocumentRoot-Image-payments-api",
+      "name": "ghcr.io/example/payments-api",
+      "versionInfo": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "downloadLocation": "NOASSERTION",
+      "supplier": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "primaryPackagePurpose": "CONTAINER"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-go-module-gin",
+      "name": "github.com/gin-gonic/gin",
+      "versionInfo": "v1.9.1",
+      "downloadLocation": "NOASSERTION",
+      "supplier": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        { "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:golang/github.com/gin-gonic/gin@v1.9.1" }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-go-module-x-net",
+      "name": "golang.org/x/net",
+      "versionInfo": "v0.17.0",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "externalRefs": [
+        { "referenceCategory": "SECURITY", "referenceType": "cpe23Type", "referenceLocator": "cpe:2.3:a:golang:net:v0.17.0:*:*:*:*:*:*:*" },
+        { "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:golang/golang.org/x/net@v0.17.0" }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-deb-openssl",
+      "name": "openssl",
+      "versionInfo": "3.0.11-1~deb12u1",
+      "downloadLocation": "NOASSERTION",
+      "supplier": "Person: Debian OpenSSL Team <pkg-openssl-devel@alioth-lists.debian.net>",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "externalRefs": [
+        { "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:deb/debian/openssl@3.0.11-1~deb12u1?arch=arm64&distro=debian-12" }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-npm-report-render",
+      "name": "@acme/report-render",
+      "versionInfo": "2.4.0",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "(AGPL-3.0-only OR LicenseRef-acme-commercial) AND MIT",
+      "licenseDeclared": "AGPL-3.0-only",
+      "externalRefs": [
+        { "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:npm/%40acme/report-render@2.4.0" }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-binary-healthcheck",
+      "name": "healthcheck",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION"
+    }
+  ],
+  "relationships": [
+    { "spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": "SPDXRef-DocumentRoot-Image-payments-api" },
+    { "spdxElementId": "SPDXRef-DocumentRoot-Image-payments-api", "relationshipType": "CONTAINS", "relatedSpdxElement": "SPDXRef-Package-go-module-gin" }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "matches": [
+    {
+      "vulnerability": {
+        "id": "GHSA-qppj-fm5r-hxr3",
+        "dataSource": "https://github.com/advisories/GHSA-qppj-fm5r-hxr3",
+        "namespace": "github:language:go",
+        "severity": "Medium",
+        "fix": { "versions": ["0.17.0"], "state": "fixed" }
+      },
+      "relatedVulnerabilities": [
+        { "id": "CVE-2023-44487", "namespace": "nvd:cpe" }
+      ],
+      "artifact": {
+        "name": "golang.org/x/net",
+        "version": "v0.17.0",
+        "type": "go-module",
+        "purl": "pkg:golang/golang.org/x/net@v0.17.0"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2024-2961",
+        "namespace": "debian:distro:debian:12",
+        "severity": "High",
+        "fix": { "versions": ["2.36-9+deb12u7"], "state": "fixed" }
+      },
+      "relatedVulnerabilities": [],
+      "artifact": {
+        "name": "libc6",
+        "version": "2.36-9+deb12u3",
+        "type": "deb",
+        "purl": "pkg:deb/debian/libc6@2.36-9+deb12u3?arch=arm64&distro=debian-12"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2024-24790",
+        "namespace": "nvd:cpe",
+        "severity": "Critical",
+        "fix": { "versions": ["1.21.11"], "state": "fixed" }
+      },
+      "relatedVulnerabilities": [],
+      "artifact": {
+        "name": "stdlib",
+        "version": "go1.21.3",
+        "type": "go-module",
+        "purl": "pkg:golang/stdlib@1.21.3"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2005-2541",
+        "namespace": "debian:distro:debian:12",
+        "severity": "Negligible",
+        "fix": { "versions": [], "state": "wont-fix" }
+      },
+      "relatedVulnerabilities": [],
+      "artifact": {
+        "name": "tar",
+        "version": "1.34+dfsg-1.2+deb12u1",
+        "type": "deb",
+        "purl": "pkg:deb/debian/tar@1.34+dfsg-1.2+deb12u1?arch=arm64&distro=debian-12"
+      }
+    }
+  ],
+  "source": {
+    "type": "image",
+    "target": { "userInput": "ghcr.io/example/payments-api:1.8.0" }
+  },
+  "descriptor": { "name": "grype", "version": "0.84.0" }
+}

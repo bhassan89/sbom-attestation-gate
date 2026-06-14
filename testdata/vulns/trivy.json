@@ -1,0 +1,84 @@
+{
+  "SchemaVersion": 2,
+  "CreatedAt": "2026-07-02T09:20:11.482913Z",
+  "ArtifactName": "ghcr.io/example/payments-api@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "ArtifactType": "container_image",
+  "Results": [
+    {
+      "Target": "ghcr.io/example/payments-api (debian 12.2)",
+      "Class": "os-pkgs",
+      "Type": "debian",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2023-5363",
+          "PkgID": "openssl@3.0.11-1~deb12u1",
+          "PkgName": "openssl",
+          "PkgIdentifier": { "PURL": "pkg:deb/debian/openssl@3.0.11-1~deb12u1?arch=arm64&distro=debian-12.2" },
+          "InstalledVersion": "3.0.11-1~deb12u1",
+          "FixedVersion": "3.0.11-1~deb12u2",
+          "Status": "fixed",
+          "Severity": "HIGH",
+          "Title": "openssl: Incorrect cipher key and IV length processing"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-0727",
+          "PkgID": "openssl@3.0.11-1~deb12u1",
+          "PkgName": "openssl",
+          "PkgIdentifier": { "PURL": "pkg:deb/debian/openssl@3.0.11-1~deb12u1?arch=arm64&distro=debian-12.2" },
+          "InstalledVersion": "3.0.11-1~deb12u1",
+          "FixedVersion": "3.0.13-1~deb12u1",
+          "Status": "fixed",
+          "Severity": "MEDIUM",
+          "Title": "openssl: denial of service via null dereference"
+        }
+      ]
+    },
+    {
+      "Target": "app/payments-api",
+      "Class": "lang-pkgs",
+      "Type": "gobinary",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2023-44487",
+          "PkgName": "golang.org/x/net",
+          "PkgIdentifier": { "PURL": "pkg:golang/golang.org/x/net@v0.17.0" },
+          "InstalledVersion": "v0.17.0",
+          "FixedVersion": "0.17.0",
+          "Status": "fixed",
+          "Severity": "HIGH",
+          "Title": "HTTP/2: Multiple HTTP/2 enabled web servers are vulnerable to a DDoS attack (Rapid Reset Attack)"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-39325",
+          "PkgName": "golang.org/x/net",
+          "PkgIdentifier": { "PURL": "pkg:golang/golang.org/x/net@v0.17.0" },
+          "InstalledVersion": "v0.17.0",
+          "FixedVersion": "0.17.0",
+          "Status": "fixed",
+          "Severity": "HIGH",
+          "Title": "golang: net/http, x/net/http2: rapid stream resets can cause excessive work"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-24790",
+          "PkgName": "stdlib",
+          "PkgIdentifier": { "PURL": "pkg:golang/stdlib@1.21.3" },
+          "InstalledVersion": "1.21.3",
+          "FixedVersion": "1.21.11, 1.22.4",
+          "Status": "fixed",
+          "Severity": "CRITICAL",
+          "Title": "golang: net/netip: Unexpected behavior from Is methods for IPv4-mapped IPv6 addresses"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-45337",
+          "PkgName": "golang.org/x/crypto",
+          "PkgIdentifier": { "PURL": "pkg:golang/golang.org/x/crypto@v0.21.0" },
+          "InstalledVersion": "v0.21.0",
+          "FixedVersion": "0.31.0",
+          "Status": "fixed",
+          "Severity": "CRITICAL",
+          "Title": "golang.org/x/crypto/ssh: Misuse of ServerConfig.PublicKeyCallback may cause authorization bypass"
+        }
+      ]
+    }
+  ]
+}

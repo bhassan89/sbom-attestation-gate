@@ -64,6 +64,17 @@ func TestCycloneDX14LegacyTools(t *testing.T) {
 	}
 }
 
+func TestCycloneDX16Nested(t *testing.T) {
+	doc := load(t, "cyclonedx-1.6.json")
+	// two nested under the application component, plus three top level
+	if len(doc.Components) != 5 {
+		t.Fatalf("got %d components, nested ones not flattened", len(doc.Components))
+	}
+	if find(doc, "github.com/jackc/pgx/v5") == nil {
+		t.Error("nested component missing")
+	}
+}
+
 func TestSPDX(t *testing.T) {
 	doc := load(t, "spdx-2.3.json")
 	if doc.Format != SPDX || doc.SpecVersion != "2.3" {

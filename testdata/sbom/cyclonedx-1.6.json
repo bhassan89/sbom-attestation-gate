@@ -1,0 +1,65 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:c7e1a0b2-5d3f-4a9c-8e6b-1f2d3c4b5a69",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-07-14T18:30:00Z",
+    "tools": {
+      "components": [
+        { "type": "application", "name": "cdxgen", "version": "11.0.0" }
+      ]
+    },
+    "component": {
+      "bom-ref": "image",
+      "type": "container",
+      "name": "ghcr.io/example/ledger",
+      "version": "sha256:4a3c7e0f5b9d2a1e8c6f0b3d7a5e9c1f2b4d6a8c0e2f4a6b8d0c2e4f6a8b0c2d"
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:golang/github.com/bhassan89/ledger@v0.4.2",
+      "type": "application",
+      "name": "github.com/bhassan89/ledger",
+      "version": "v0.4.2",
+      "purl": "pkg:golang/github.com/bhassan89/ledger@v0.4.2",
+      "licenses": [{ "license": { "id": "MIT" } }],
+      "components": [
+        {
+          "bom-ref": "pkg:golang/github.com/jackc/pgx/v5@v5.6.0",
+          "type": "library",
+          "name": "github.com/jackc/pgx/v5",
+          "version": "v5.6.0",
+          "purl": "pkg:golang/github.com/jackc/pgx/v5@v5.6.0",
+          "licenses": [{ "license": { "id": "MIT" } }]
+        },
+        {
+          "bom-ref": "pkg:golang/golang.org/x/crypto@v0.31.0",
+          "type": "library",
+          "name": "golang.org/x/crypto",
+          "version": "v0.31.0",
+          "purl": "pkg:golang/golang.org/x/crypto@v0.31.0",
+          "licenses": [{ "license": { "id": "BSD-3-Clause" } }]
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:golang/stdlib@1.23.4",
+      "type": "library",
+      "name": "stdlib",
+      "version": "1.23.4",
+      "purl": "pkg:golang/stdlib@1.23.4",
+      "licenses": [{ "license": { "id": "BSD-3-Clause" } }]
+    },
+    {
+      "bom-ref": "pkg:apk/wolfi/ca-certificates-bundle@20241121-r1?arch=x86_64",
+      "type": "library",
+      "name": "ca-certificates-bundle",
+      "version": "20241121-r1",
+      "purl": "pkg:apk/wolfi/ca-certificates-bundle@20241121-r1?arch=x86_64",
+      "licenses": [{ "expression": "MPL-2.0 AND MIT" }]
+    }
+  ]
+}

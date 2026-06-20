@@ -69,9 +69,14 @@ func parseCycloneDX(data []byte) (*Document, error) {
 		c := bom.Metadata.Component.toComponent()
 		doc.Subject = &c
 	}
-	for _, c := range bom.Components {
-		doc.Components = append(doc.Components, c.toComponent())
+	var walk func([]cdxComponent)
+	walk = func(cs []cdxComponent) {
+		for _, c := range cs {
+			doc.Components = append(doc.Components, c.toComponent())
+			walk(c.Components)
+		}
 	}
+	walk(bom.Components)
 	return doc, nil
 }
 

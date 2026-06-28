@@ -1,0 +1,4 @@
+vulnerabilities:
+  allowlist:
+    - id: CVE-2024-24790
+      reason: forever

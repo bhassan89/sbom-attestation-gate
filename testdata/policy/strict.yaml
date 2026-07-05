@@ -1,0 +1,28 @@
+# Production policy used by the golden tests.
+vulnerabilities:
+  maxCritical: 0
+  maxHigh: 2
+  ignoreUnfixed: false
+  allowlist:
+    - id: CVE-2023-44487
+      package: golang.org/x/net
+      expires: 2026-09-30
+      reason: rapid reset mitigated by max-concurrent-streams at the ingress, upgrade tracked in PAY-412
+    - id: CVE-2023-39325
+      expires: 2026-06-30
+      reason: same mitigation as CVE-2023-44487
+    - id: CVE-2022-27664
+      expires: 2026-12-31
+      reason: old x/net http2 issue, kept from the 1.6 release
+licenses:
+  banned:
+    - AGPL-3.0-only
+    - AGPL-3.0-or-later
+    - SSPL-1.0
+    - GPL-3.0-only
+sbom:
+  requiredFields: [version, purl, licenses, timestamp]
+  maxAge: 30d
+gate:
+  requireSignature: true
+  requireAttestation: true

@@ -1,0 +1,9 @@
+# Pre-production: only stop criticals and banned licenses.
+vulnerabilities:
+  maxCritical: 0
+  ignoreUnfixed: true
+licenses:
+  banned: [AGPL-3.0-only, SSPL-1.0]
+sbom:
+  requiredFields: [purl]
+  maxAge: 2160h

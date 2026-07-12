@@ -6,6 +6,8 @@
 // proofs is out of scope; see the README.
 package cosign
 
+//go:generate go run ../../hack/genfixtures -out ../../testdata/cosign
+
 import (
 	"crypto/ecdsa"
 	"crypto/elliptic"

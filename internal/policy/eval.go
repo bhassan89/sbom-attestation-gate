@@ -134,7 +134,7 @@ func (e AllowEntry) matches(v vuln.Vulnerability) bool {
 }
 
 func (e AllowEntry) expired(now time.Time) bool {
-	return now.After(e.Expires.Time)
+	return !now.Before(e.Expires.Add(24 * time.Hour))
 }
 
 func vulnTarget(v vuln.Vulnerability) string {

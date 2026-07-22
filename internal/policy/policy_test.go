@@ -161,6 +161,36 @@ func TestVulnThresholds(t *testing.T) {
 	}
 }
 
+func TestAllowlist(t *testing.T) {
+	p := mustParse(t, `
+vulnerabilities:
+  maxCritical: 0
+  maxHigh: 0
+  allowlist:
+    - {id: CVE-C1, expires: 2026-07-20, reason: last day still valid}
+    - {id: CVE-H2, package: pkg:npm/b@2.0.0, expires: 2026-08-01, reason: alias match}
+    - {id: CVE-H1, expires: 2026-07-19, reason: expired yesterday}
+    - {id: CVE-H1, package: other, expires: 2027-01-01, reason: wrong package}
+    - {id: CVE-NOPE, expires: 2027-01-01, reason: unused}
+`)
+	fs := p.Evaluate(Input{Vulns: vulns(), Now: now})
+	got := rules(fs)
+	want := map[string]int{"VULN002": 1, "VULN003": 1, "VULN004": 2}
+	for k, v := range want {
+		if got[k] != v {
+			t.Errorf("%s: got %d want %d (%v)", k, got[k], v, got)
+		}
+	}
+	if got["VULN001"] != 0 {
+		t.Error("entry should be valid through its expiry day")
+	}
+	// a day later the critical counts again
+	got = rules(p.Evaluate(Input{Vulns: vulns(), Now: now.Add(24 * time.Hour)}))
+	if got["VULN001"] != 1 || got["VULN003"] != 2 {
+		t.Errorf("after expiry: %v", got)
+	}
+}
+
 func TestScanNotInSBOM(t *testing.T) {
 	p := mustParse(t, "{}")
 	vs := append(vulns(), vuln.Vulnerability{ID: "CVE-X", Severity: severity.Low, Package: "z", PURL: "pkg:npm/z@9?x=y"})

@@ -76,6 +76,38 @@ func TestEmbeddedCycloneDXVulns(t *testing.T) {
 	}
 }
 
+func TestMergeDedupAndVEX(t *testing.T) {
+	merged := Merge(load(t, "trivy.json"), load(t, "grype.json"), load(t, "vex.cdx.json"))
+	stdlib := 0
+	for _, v := range merged {
+		if v.ID == "CVE-2024-24790" {
+			stdlib++
+			if v.Source != "../../testdata/vulns/trivy.json,../../testdata/vulns/grype.json" {
+				t.Errorf("source %q", v.Source)
+			}
+		}
+	}
+	if stdlib != 1 {
+		t.Errorf("same id on same purl from two scanners kept %d times", stdlib)
+	}
+	// Trivy's openssl purl has distro=debian-12.2, the VEX one debian-12:
+	// qualifiers are ignored when matching.
+	for _, v := range merged {
+		if v.ID == "CVE-2023-5363" && !v.Suppressed() {
+			t.Errorf("VEX not applied: %+v", v)
+		}
+		if v.ID == "CVE-2024-45337" && !v.Suppressed() {
+			t.Errorf("false_positive not applied: %+v", v)
+		}
+	}
+	// sorted by severity
+	for i := 1; i < len(merged); i++ {
+		if merged[i].Severity > merged[i-1].Severity {
+			t.Fatalf("not sorted at %d", i)
+		}
+	}
+}
+
 func TestVEXOtherPackageNotApplied(t *testing.T) {
 	merged := Merge(
 		[]Vulnerability{{ID: "CVE-1", PURL: "pkg:npm/a@1", Severity: severity.High}},

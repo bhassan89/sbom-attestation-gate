@@ -151,7 +151,7 @@ func applyVEX(vs []Vulnerability) {
 			if v.State != "" || !(v.Matches(s.ID) || s.Matches(v.ID)) {
 				continue
 			}
-			if s.PURL != "" && s.PURL != v.PURL {
+			if s.PURL != "" && sbom.BasePURL(s.PURL) != sbom.BasePURL(v.PURL) {
 				continue
 			}
 			v.State = s.State

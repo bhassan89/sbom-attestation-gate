@@ -1,0 +1,9 @@
+{
+  "summary": {
+    "passed": true,
+    "failOn": "high",
+    "total": 0,
+    "bySeverity": {}
+  },
+  "findings": []
+}

@@ -1,0 +1,4 @@
+SEVERITY  RULE     TARGET                        MESSAGE
+high      SBOM002  ghcr.io/example/payments-api  SBOM created 2026-03-01T12:00:00Z is 140.5d old, policy allows 30d
+high      SBOM005  ghcr.io/example/payments-api  SBOM subject digest sha256:1111111111111111111111111111111111111111111111111111111111111111 is not the gated image sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+FAIL: 2 finding(s), fail-on high

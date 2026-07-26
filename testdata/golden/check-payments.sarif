@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "sbom-gate",
+          "version": "dev",
+          "informationUri": "https://github.com/bhassan89/sbom-attestation-gate",
+          "rules": [
+            {
+              "id": "LIC001",
+              "name": "BannedLicense",
+              "shortDescription": {
+                "text": "Component is under a banned license"
+              },
+              "help": {
+                "text": "The component's license expression cannot be satisfied without a license on the policy's banned list. Replace the dependency or get a legal exception and remove it from the ban for this service."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "SBOM001",
+              "name": "ComponentMissingFields",
+              "shortDescription": {
+                "text": "Component is missing a field the policy requires"
+              },
+              "help": {
+                "text": "A component without a purl cannot be matched against vulnerability data, and one without a license cannot be checked against the license policy. Fix the SBOM generator configuration or the package metadata."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "VULN001",
+              "name": "CriticalVulnerabilities",
+              "shortDescription": {
+                "text": "More critical vulnerabilities than the policy allows"
+              },
+              "help": {
+                "text": "Upgrade the package to the fixed version, or record a VEX statement if the vulnerable code is not reachable. Allowlist entries need an expiry date."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain"
+                ],
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "VULN002",
+              "name": "HighVulnerabilities",
+              "shortDescription": {
+                "text": "More high vulnerabilities than the policy allows"
+              },
+              "help": {
+                "text": "Upgrade the package to the fixed version, or record a VEX statement if the vulnerable code is not reachable. Allowlist entries need an expiry date."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "VULN003",
+              "name": "AllowlistExpired",
+              "shortDescription": {
+                "text": "Allowlist entry has expired"
+              },
+              "help": {
+                "text": "The exception's expiry date has passed, so the vulnerability counts again. Fix it or renew the entry with a new date and reason."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "VULN004",
+              "name": "AllowlistUnused",
+              "shortDescription": {
+                "text": "Allowlist entry matches nothing"
+              },
+              "help": {
+                "text": "No reported vulnerability matches this entry. It was probably fixed; remove the entry so it cannot hide a future finding."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "VULN005",
+              "name": "ScanNotInSBOM",
+              "shortDescription": {
+                "text": "Scanner reported a package that is not in the SBOM"
+              },
+              "help": {
+                "text": "The vulnerability report and the SBOM disagree about what is in the image. Scan the SBOM itself (trivy sbom, grype sbom:) or the same digest the SBOM was made from."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "supply-chain"
+                ],
+                "security-severity": "5.5"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "VULN001",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "CVE-2024-24790 (fixed in 1.21.11, 1.22.4); 1 critical vulnerability, policy allows 0"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/vulns/trivy.json,testdata/vulns/grype.json"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "pkg:golang/stdlib@1.21.3",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "ruleTarget/v1": "4b74b0cd0a599714cd6cd62ac0e15cc1"
+          }
+        },
+        {
+          "ruleId": "LIC001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "banned license AGPL-3.0-only in \"AGPL-3.0-only\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/sbom/cyclonedx-1.5.json"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "pkg:npm/%40acme/report-render@2.4.0",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "ruleTarget/v1": "23a6002734ee61ebe5397c64548a07a2"
+          }
+        },
+        {
+          "ruleId": "VULN002",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "CVE-2024-2961 (fixed in 2.36-9+deb12u7); 3 high vulnerabilities, policy allows 2"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/vulns/grype.json"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "pkg:deb/debian/libc6@2.36-9+deb12u3?arch=arm64\u0026distro=debian-12",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "ruleTarget/v1": "28fb8cd45bf9fff26a4f9bdb5dbeed8e"
+          }
+        },
+        {
+          "ruleId": "VULN002",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "CVE-2024-6119 (no fix available); 3 high vulnerabilities, policy allows 2"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/vulns/vex.cdx.json"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "pkg:deb/debian/openssl@3.0.11-1~deb12u1",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "ruleTarget/v1": "dc13bdbb06a85e58aff9709907d5488c"
+          }
+        },
+        {
+          "ruleId": "VULN002",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "CVE-2023-39325 (fixed in 0.17.0); 3 high vulnerabilities, policy allows 2"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/vulns/trivy.json"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "pkg:golang/golang.org/x/net@v0.17.0",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "ruleTarget/v1": "35841ac39d9db8c85488f8aea8cb3507"
+          }
+        },
+        {
+          "ruleId": "SBOM001",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "missing version, purl, licenses"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/sbom/cyclonedx-1.5.json"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/usr/local/bin/healthcheck",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "ruleTarget/v1": "c91ed714badd4ec26ad94f060114508c"
+          }
+        },
+        {
+          "ruleId": "VULN003",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "allowlist entry expired on 2026-06-30 (same mitigation as CVE-2023-44487)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/policy/strict.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "CVE-2023-39325",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "ruleTarget/v1": "727ec427634a726c7d3131baf0d48af2"
+          }
+        },
+        {
+          "ruleId": "VULN005",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "CVE-2005-2541 reported on a package that is not in the SBOM"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/vulns/grype.json"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "pkg:deb/debian/tar@1.34+dfsg-1.2+deb12u1?arch=arm64\u0026distro=debian-12",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "ruleTarget/v1": "19427a470dc0dab0e4f4703b2c80a84a"
+          }
+        },
+        {
+          "ruleId": "VULN004",
+          "ruleIndex": 5,
+          "level": "note",
+          "message": {
+            "text": "allowlist entry matches no reported vulnerability"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/policy/strict.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "CVE-2022-27664",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "ruleTarget/v1": "93f6203461ce84d4069a208675dc959e"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+SEVERITY  RULE     TARGET                                                                   MESSAGE
+critical  GATE001  sha256:4a3c7e0f5b9d2a1e8c6f0b3d7a5e9c1f2b4d6a8c0e2f4a6b8d0c2e4f6a8b0c2d  policy requires an image signature, none given
+critical  GATE002  sha256:4a3c7e0f5b9d2a1e8c6f0b3d7a5e9c1f2b4d6a8c0e2f4a6b8d0c2e4f6a8b0c2d  policy requires a signed SBOM attestation, none given
+FAIL: 2 finding(s), fail-on high

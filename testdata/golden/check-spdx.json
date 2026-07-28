@@ -1,0 +1,19 @@
+{
+  "summary": {
+    "passed": true,
+    "failOn": "high",
+    "total": 1,
+    "bySeverity": {
+      "medium": 1
+    }
+  },
+  "findings": [
+    {
+      "ruleId": "SBOM001",
+      "severity": "medium",
+      "target": "healthcheck",
+      "message": "missing version, purl, licenses",
+      "source": "testdata/sbom/spdx-2.3.json"
+    }
+  ]
+}

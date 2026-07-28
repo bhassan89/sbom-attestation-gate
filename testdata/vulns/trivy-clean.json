@@ -1,0 +1,26 @@
+{
+  "SchemaVersion": 2,
+  "CreatedAt": "2026-07-14T18:31:02Z",
+  "ArtifactName": "ghcr.io/example/ledger@sha256:4a3c7e0f5b9d2a1e8c6f0b3d7a5e9c1f2b4d6a8c0e2f4a6b8d0c2e4f6a8b0c2d",
+  "ArtifactType": "container_image",
+  "Results": [
+    { "Target": "ghcr.io/example/ledger (wolfi 20230201)", "Class": "os-pkgs", "Type": "wolfi" },
+    {
+      "Target": "usr/bin/ledger",
+      "Class": "lang-pkgs",
+      "Type": "gobinary",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2025-22869",
+          "PkgName": "golang.org/x/crypto",
+          "PkgIdentifier": { "PURL": "pkg:golang/golang.org/x/crypto@v0.31.0" },
+          "InstalledVersion": "v0.31.0",
+          "FixedVersion": "0.35.0",
+          "Status": "fixed",
+          "Severity": "HIGH",
+          "Title": "golang.org/x/crypto/ssh: Denial of Service in the Key Exchange"
+        }
+      ]
+    }
+  ]
+}

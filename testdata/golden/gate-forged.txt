@@ -1,0 +1,4 @@
+SEVERITY  RULE    TARGET                                                                   MESSAGE
+critical  ATT002  sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08  attestation subject does not include the image digest: want sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08, statement has sha256:4a3c7e0f5b9d2a1e8c6f0b3d7a5e9c1f2b4d6a8c0e2f4a6b8d0c2e4f6a8b0c2d
+critical  SIG001  sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08  signature does not verify
+FAIL: 2 finding(s), fail-on high

@@ -3,6 +3,8 @@ package report
 import (
 	"bytes"
 	"encoding/json"
+	"os"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -81,3 +83,23 @@ func TestEmptyOutputs(t *testing.T) {
 	}
 }
 
+// Every rule is documented here and in the README table.
+func TestRulesDocumented(t *testing.T) {
+	readme, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, d := range Rules {
+		if d.Name == "" || d.Short == "" || d.Help == "" {
+			t.Errorf("%s: incomplete doc", id)
+		}
+		if !strings.Contains(string(readme), "| "+id+" ") {
+			t.Errorf("%s missing from README rule table", id)
+		}
+	}
+	for _, m := range regexp.MustCompile(`\| ([A-Z]+\d{3}) `).FindAllStringSubmatch(string(readme), -1) {
+		if _, ok := Rules[m[1]]; !ok {
+			t.Errorf("README lists unknown rule %s", m[1])
+		}
+	}
+}

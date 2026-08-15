@@ -1,0 +1,94 @@
+# Admission-side counterpart of sbom-gate.
+#
+# CI runs "sbom-gate gate" before an image is promoted. This policy repeats
+# the checks that can be made at admission time, so an image that skipped CI
+# (pushed by hand, pulled from another registry) is still refused:
+#
+#   - the image is signed by the release key
+#   - it carries a CycloneDX SBOM attestation signed by the same key
+#   - the SBOM is less than 30 days old and has no banned licenses
+#
+# Vulnerability thresholds are left to CI: the SBOM attestation does not
+# carry scan results, and rescanning at admission is too slow for a webhook.
+#
+# The public key below is the test key from testdata/cosign/cosign.pub.
+# Replace it with the output of "cosign public-key --key <your key>".
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-sbom-attestation
+  annotations:
+    policies.kyverno.io/title: Verify image signature and SBOM attestation
+    policies.kyverno.io/category: Software Supply Chain Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/description: >-
+      Requires images from ghcr.io/example to be signed with the release key
+      and to carry a signed CycloneDX SBOM attestation that is recent and
+      free of banned licenses.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  webhookTimeoutSeconds: 30
+  failurePolicy: Fail
+  rules:
+    - name: signed-image-with-sbom
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      exclude:
+        any:
+          - resources:
+              namespaces: [kube-system, kyverno]
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/example/*"
+          # Rewrite tags to digests so the image that runs is the image that
+          # was verified.
+          mutateDigest: true
+          verifyDigest: true
+          required: true
+          attestors:
+            - count: 1
+              entries:
+                - keys:
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/7WtUNccK3RRmUVhBNyuwKq9ToZq
+                      g7n6txHH98h/2Ps/5I6GbOSyxZp0clgFuP0nlIvVwnEChKkJwxxfAjDKAA==
+                      -----END PUBLIC KEY-----
+                    rekor:
+                      ignoreTlog: true
+                    ctlog:
+                      ignoreSCT: true
+          attestations:
+            - type: https://cyclonedx.org/bom
+              attestors:
+                - entries:
+                    - keys:
+                        publicKeys: |-
+                          -----BEGIN PUBLIC KEY-----
+                          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/7WtUNccK3RRmUVhBNyuwKq9ToZq
+                          g7n6txHH98h/2Ps/5I6GbOSyxZp0clgFuP0nlIvVwnEChKkJwxxfAjDKAA==
+                          -----END PUBLIC KEY-----
+                        rekor:
+                          ignoreTlog: true
+                        ctlog:
+                          ignoreSCT: true
+              conditions:
+                - all:
+                    # same values as licenses.banned in the gate policy
+                    - key: "{{ components[].licenses[].license.id || `[]` }}"
+                      operator: AllNotIn
+                      value: [AGPL-3.0-only, AGPL-3.0-or-later, SSPL-1.0, GPL-3.0-only]
+                      message: SBOM lists a component under a banned license
+                    # same as sbom.maxAge
+                    - key: "{{ time_since('', metadata.timestamp, '') }}"
+                      operator: LessThan
+                      value: 720h
+                      message: SBOM attestation is older than 30 days
+                    - key: "{{ length(components || `[]`) }}"
+                      operator: GreaterThan
+                      value: 0
+                      message: SBOM attestation lists no components

@@ -1,0 +1,97 @@
+# Example release workflow: build, generate an SBOM, sign the image, attach
+# the SBOM as a signed attestation, scan, and gate the release on all of it.
+# Copy to .github/workflows/ in an application repository.
+#
+# Secrets: COSIGN_PRIVATE_KEY and COSIGN_PASSWORD from
+# "cosign generate-key-pair". cosign.pub and gate-policy.yaml live in the repo.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build-and-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.ref_name }}
+
+      - uses: sigstore/cosign-installer@v3
+      - uses: anchore/sbom-action/download-syft@v0
+      - uses: anchore/scan-action/download-grype@v6
+      - uses: aquasecurity/setup-trivy@v0.2.0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: install sbom-gate
+        run: go install github.com/bhassan89/sbom-attestation-gate/cmd/sbom-gate@latest
+
+      # Everything below refers to the image by digest. Tags can be moved
+      # between steps; digests cannot.
+      - name: sbom
+        run: syft "$IMAGE@${{ steps.build.outputs.digest }}" -o cyclonedx-json=sbom.cdx.json
+
+      - name: sign and attest
+        env:
+          COSIGN_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          REF="$IMAGE@${{ steps.build.outputs.digest }}"
+          cosign sign --yes --key env://COSIGN_KEY "$REF"
+          cosign attest --yes --key env://COSIGN_KEY --type cyclonedx --predicate sbom.cdx.json "$REF"
+
+      - name: scan the sbom
+        run: |
+          trivy sbom --format json --output trivy.json sbom.cdx.json
+          grype sbom:sbom.cdx.json -o json > grype.json
+
+      # Pull back what was pushed, so the gate checks what is in the
+      # registry and not the local files.
+      - name: download signature and attestation
+        run: |
+          REF="$IMAGE@${{ steps.build.outputs.digest }}"
+          cosign download signature "$REF" | head -n1 > sig.json
+          jq -r '.Payload' sig.json | base64 -d > payload.json
+          jq -r '.Base64Signature' sig.json > payload.sig
+          cosign download attestation --predicate-type https://cyclonedx.org/bom "$REF" > attestation.jsonl
+
+      - name: gate
+        run: |
+          VEX=""
+          [ -f vex.cdx.json ] && VEX="--vulns vex.cdx.json"
+          sbom-gate gate \
+            --policy gate-policy.yaml \
+            --key cosign.pub \
+            --digest "${{ steps.build.outputs.digest }}" \
+            --reference "$IMAGE" \
+            --payload payload.json --signature payload.sig \
+            --attestation attestation.jsonl \
+            --vulns trivy.json --vulns grype.json $VEX \
+            -o sarif > gate.sarif
+
+      - if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: gate.sarif
+          category: sbom-gate

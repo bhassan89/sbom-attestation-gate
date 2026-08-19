@@ -18,3 +18,21 @@ jobs:
       - run: go build ./...
       - run: go vet ./...
       - run: go test -race ./...
+      - name: gate the passing fixture
+        run: |
+          go run ./cmd/sbom-gate gate \
+            --policy testdata/policy/lenient.yaml \
+            --key testdata/cosign/cosign.pub \
+            --digest sha256:4a3c7e0f5b9d2a1e8c6f0b3d7a5e9c1f2b4d6a8c0e2f4a6b8d0c2e4f6a8b0c2d \
+            --payload testdata/cosign/payload-ledger.json \
+            --signature testdata/cosign/payload-ledger.sig \
+            --attestation testdata/cosign/attestation-ledger.jsonl \
+            --vulns testdata/vulns/trivy-clean.json \
+            --now 2026-07-20
+      - name: failing fixture must fail
+        run: |
+          set +e
+          go run ./cmd/sbom-gate check --policy testdata/policy/strict.yaml \
+            --sbom testdata/sbom/cyclonedx-1.5.json --vulns testdata/vulns/trivy.json \
+            --now 2026-07-20 -o sarif > /dev/null
+          test $? -eq 3

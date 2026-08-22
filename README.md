@@ -12,6 +12,40 @@ needed.
 `ClusterPolicy` that checks the same signature and attestation when a pod is
 created.
 
+## Threat model
+
+The pipeline produces an image, an SBOM, a signature and scan results. The
+gate decides whether the image may be promoted. What it defends against:
+
+- **An unsigned or foreign image.** Someone pushes an image to the registry
+  outside the pipeline. It has no signature from the release key.
+- **Signature or attestation reuse.** A valid signature or attestation copied
+  from another image. The signature verifies, but the payload names another
+  manifest digest. The gate compares the signed digest with the digest being
+  gated, not just the signature.
+- **A tampered SBOM.** The SBOM is edited after signing to drop a vulnerable
+  or banned package. The attestation signature covers the SBOM bytes through
+  the DSSE PAE encoding, so any edit breaks it. An unsigned SBOM passed with
+  `--sbom` has no such protection, and `gate.requireAttestation` makes the
+  gate refuse to run on one.
+- **Payload type confusion.** DSSE signs `payloadType` together with the
+  payload, so a signed blob of one type cannot be replayed as an in-toto
+  statement.
+- **A stale SBOM.** An SBOM from an earlier build of the same tag. Caught by
+  `sbom.maxAge` and by comparing the SBOM subject digest with the gated
+  digest.
+- **The scan and the SBOM disagree.** The scanner looked at a different image
+  than the SBOM describes. Packages in the scan that are not in the SBOM are
+  reported.
+- **Exceptions that never end.** Every allowlist entry needs an expiry date
+  and a reason, expired entries stop suppressing and are reported, and entries
+  that match nothing are reported so they can be removed.
+
+Out of scope: a compromised signing key (the gate trusts whatever the key
+signed), a compromised CI runner that signs a malicious build, and
+vulnerabilities the scanners do not know about. Keyless signing (Fulcio
+certificates, Rekor transparency log) is not verified; see Limitations.
+
 ## What it checks
 
 | ID | Check | Severity |
@@ -165,3 +199,50 @@ sorts alerts:
 
 A full release workflow (build, syft, cosign sign and attest, trivy, grype,
 gate, SARIF upload) is in `examples/github-actions/supply-chain-gate.yml`.
+
+## Design notes
+
+- Signature first, parse second. The payload and the in-toto statement are
+  only decoded after the signature over their exact bytes verifies, and the
+  SBOM used in `gate` is the attested predicate, never a separate file.
+- Only the standard library does crypto: `crypto/ecdsa.VerifyASN1` over a
+  SHA-256 digest of the payload (simple signing) or of the PAE encoding
+  (DSSE). That is all key-based cosign verification needs, and it keeps the
+  sigstore dependency tree out of a security gate.
+- A file holding several envelopes passes if one of them passes every check.
+  cosign attaches a new attestation on each `cosign attest`, so old ones for
+  the same digest are normal.
+- Verification failures are findings, not errors. Exit code 1 is reserved
+  for inputs that cannot be read, so CI can tell "the image is bad" from "the
+  job is broken".
+- All findings of a severity are reported when the limit is exceeded, not
+  just the ones past it, because which one is "over" only depends on sort
+  order.
+- License expressions are parsed. `MIT OR SSPL-1.0` is fine when SSPL is
+  banned; `MIT AND SSPL-1.0` is not. Several license entries on one
+  CycloneDX component are treated as all applying.
+- purl qualifiers (`?arch=...&distro=...`) are ignored when matching scanner
+  output, VEX statements and SBOM components. Trivy, Grype and syft disagree
+  on them for the same package.
+- One dependency, `gopkg.in/yaml.v3`, for the policy file.
+
+## Limitations
+
+- Key-based signatures only, ECDSA P-256. Keyless signatures (Fulcio
+  certificate chains, OIDC identity checks), Rekor inclusion proofs and
+  signed timestamps are not verified. Use `cosign verify` for those, or the
+  Kyverno policy with `keyless` attestors.
+- The gate does not talk to a registry. Signatures and attestations have to
+  be downloaded first (`cosign download`), and the gate trusts that
+  `--digest` is the digest that will be deployed.
+- Vulnerability counting trusts the scanners. Severities are taken as
+  reported (the highest when two scanners disagree); CVSS vectors and EPSS
+  are not used.
+- VEX support is the CycloneDX `analysis.state` field. OpenVEX and CSAF are
+  not read. A VEX statement applies to the same id or alias on the same
+  package, or everywhere when it names no package.
+- SPDX 2.3 JSON only: no tag-value, no SPDX 3.0. CycloneDX XML is not read.
+- License ids are compared as written; `GPL-3.0` and `GPL-3.0-only` are
+  different strings. Free-text license names only match a banned entry with
+  the same text.
+- The Kyverno policy is an example and is not run against a cluster in CI.
